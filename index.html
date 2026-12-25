@@ -1,497 +1,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gift Rewards</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Lora:wght@500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Real flowers die. These don't</title>
+<meta name="claude:search" content="An interactive bouquet of pink roses and green leaves drawn in 3D particles on black, with drifting petals. Drag to move and turn the flowers, or tap to send a gentle pulse through them. A digital everlasting flower arrangement.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 30%,#6d3b55,#24121f);font-family:Lora,Georgia,serif;color:#3a2618}
-button,select{font:inherit;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid #ffd447;outline-offset:2px}
-[hidden]{display:none!important}
-
-.win{background:#c6c3c6;border:3px solid;border-color:#fff #444 #444 #fff;box-shadow:5px 6px 14px #0008;font-family:Tahoma,Verdana,sans-serif;color:#111}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 4px 3px 8px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden}
-.bar button{width:22px;height:20px;flex:none;background:#c6c3c6;border:2px solid;border-color:#fff #444 #444 #fff;font:bold 12px Tahoma;color:#000}
-
-#stage{position:fixed;inset:0;overflow:hidden;background:#fff;transition:opacity .9s}
-#stage.gone{opacity:0;pointer-events:none}
-#modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);text-align:center;z-index:1}
-#modal .body{padding:22px 18px}
-#modal h1{font-size:20px;line-height:1.4;margin:8px 0 16px}
-#modal .gift{font-size:52px}
-#download{padding:11px 22px;font-weight:bold;background:#ffd447;border:3px outset #ffe68a}
-#track{height:24px;border:2px inset #fff;background:#fff;padding:2px}
-#fill{height:100%;width:0;background:repeating-linear-gradient(90deg,#000080 0 12px,#fff 12px 15px)}
-#status{margin-top:9px;font-size:13px}
-.ad{position:absolute;z-index:2;animation:pop .18s ease-out}
-.ad .pic{height:calc(var(--w)*.75);display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#ff3d7f,#ffd447);font-weight:bold;font-size:20px;overflow:hidden}
-.ad img{width:100%;height:100%;object-fit:cover}
-@keyframes pop{from{transform:scale(.4);opacity:0}}
-#reveal{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:9999;padding:22px 44px;font:bold 28px Tahoma,sans-serif;white-space:nowrap;background:#ffe100;color:#000;border:5px solid #000;border-radius:60px;box-shadow:0 0 0 7px #fff,0 0 50px 18px #000c;animation:pulse .9s infinite alternate}
-@keyframes pulse{to{scale:1.1}}
-
-#letter{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;opacity:0;visibility:hidden;transition:opacity 1.2s .3s}
-#letter.on{opacity:1;visibility:visible}
-.tools,.nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;position:relative;z-index:30}
-.btn,select{padding:8px 14px;border-radius:30px;border:1px solid #e8c9a0;background:#fff6e6;color:#4a2638;font-size:14px}
-.btn:disabled{opacity:.4;cursor:default}
-.nav{color:#ffeedd;font-size:14px}
-.book{flex:1;min-height:0;width:min(100%,680px);perspective:1600px}
-.sheet{height:100%;overflow-y:auto;overscroll-behavior:contain;transform-origin:left center;border-radius:3px 8px 8px 3px;padding:clamp(22px,6vw,56px);line-height:1.8;font-size:clamp(17px,2.6vw,19px);font-weight:500;color:#1c0f06;
- background:linear-gradient(#fbf2dde6,#f7e9cae6),url("https://lh3.googleusercontent.com/d/1rMPM59dszUNYf01ejMrpkKq4j8W8tf8e") center/cover,#efdcb5;
- box-shadow:inset 0 0 60px #8b5a2b66,inset 12px 0 20px -12px #5a371988,0 14px 34px #0009}
-.sheet p{margin-bottom:1.05em;white-space:pre-line}
-.sheet p.hello{font:italic 700 2em 'Cormorant Garamond',Georgia,serif}
-
-.book{position:relative}
-.leaf{position:absolute;inset:0;z-index:5;transform-origin:left center;transform-style:preserve-3d;pointer-events:none}
-.leaf>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.leaf>.verso{transform:rotateY(180deg);border-radius:8px 3px 3px 8px;background:linear-gradient(270deg,#b99a6b,#f3e3c0 25%,#e6cf9f);box-shadow:0 14px 34px #0009}
-.photo{margin:0 auto 1.4em;width:min(100%,380px);padding:10px;background:#f3e2bd;border:6px double #7a4e2a;box-shadow:0 6px 16px #5a371966}
-.photo img{display:block;width:100%;border:2px solid #7a4e2a}
-.save{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:relative;z-index:30}
-#finale{overflow-y:auto;position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 60%,#8a4a68f5,#24121ffa);display:flex;flex-direction:column;align-items:center;gap:14px;padding:80px 20px 20px;text-align:center;color:#ffeedd;animation:fade .9s}
-#finale h2{font:italic 600 clamp(24px,6vw,38px)/1.25 'Cormorant Garamond',Georgia,serif;max-width:560px}
-@keyframes fade{from{opacity:0}}
-#bouquet{position:fixed;z-index:25;width:min(70vw,40vh,340px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#bouquet:active{cursor:grabbing}
-#bouquet img,#bouquet span{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 0 22px #ffb7d5);animation:float 3.5s ease-in-out infinite alternate}
-#bouquet span{font-size:min(45vw,200px);text-align:center}
-@keyframes float{to{transform:translateY(-12px)}}
-#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
-@media(prefers-reduced-motion:reduce){.ad,#reveal,#bouquet img{animation:none}}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+h1{position:fixed;top:0;left:0;right:0;margin:0;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 0;text-align:center;font:italic 500 clamp(1.5rem,5.5vw,2.8rem)/1.25 "Cormorant Garamond",Georgia,serif;color:#ffdbe6;text-shadow:0 0 18px rgba(255,120,150,.55);pointer-events:none}
 </style>
 </head>
 <body>
-
-<div id="stage">
-  <div id="modal" class="win">
-    <div class="bar"><span>🎁 Birthday Rewards Center</span><button aria-label="Close">✕</button></div>
-    <div class="body">
-      <div class="gift">🎉🎁🎂</div>
-      <h1>Congratulations! Claim your exclusive Birthday Gift Coupon!</h1>
-      <button id="download">Download Coupon</button>
-      <div id="progress" hidden>
-        <div id="track"><div id="fill"></div></div>
-        <div id="status" aria-live="polite">Downloading… 0%</div>
-      </div>
-    </div>
-  </div>
-  <button id="reveal" hidden>Click Here</button>
-</div>
-
-<main id="letter">
-  <div class="tools">
-    <button class="btn" id="petalBtn">🌸 Flowers</button>
-    <button class="btn" id="clear">Clear flowers</button>
-  </div>
-  <div class="book"><article id="paper" class="sheet" tabindex="0"></article></div>
-  <div class="nav">
-    <button class="btn" id="prev">Previous Page</button>
-    <span id="indicator" aria-live="polite"></span>
-    <button class="btn" id="next">Next Page</button>
-  </div>
-</main>
-
-<section id="finale" hidden>
-  <h2 id="note">Here is all I was able to give you, a digital bouquet</h2>
-  <p>Drag it anywhere you like.</p>
-  <div class="save">
-    <select id="size" aria-label="PDF paper size">
-      <option value="a4">A4 (210 × 297 mm)</option>
-      <option value="letter">Letter (8.5 × 11 in)</option>
-    </select>
-    <button class="btn" id="pdf">Download Letter (PDF)</button>
-  </div>
-  <button class="btn" id="back">Back to the letter</button>
-</section>
-<div id="bouquet" hidden></div>
-<canvas id="petals" aria-hidden="true"></canvas>
-
+<canvas id="c" tabindex="0" aria-label="Pink rose arrangement. Drag or use arrow keys to move, tap or press Enter to pulse."></canvas>
+<h1>Real flowers die. These don't</h1>
 <script>
-const pages = [
-[
-"Hello Evaine,",
-"If u are reading this right now, it means u have already opened the link I sent to you. Happy birthday, Evaine! u are finally legal now. That means u are officially at the age of criminality HAHAHHAHAHAHAHAHAH",
-"Anyway, I wanted to be honest with u, this is all I was able to give u, but because of that, I decided to make this letter and put it on a website dedicated just for u.",
-"I figured that at the very least, I could manage to give u something personal that comes straight from me.",
-"Even though it is just words, I hope it shows u how much I value our friendship.",
-"When I think about how far back we go, it honestly amazes me. If I remember correctly, we were only around four or five years old when we first met.",
-"We went to the exact same kindergarten in Suha and it makes me u know, just thinking about it, we were so loud and full of energy.",
-"I used to go over to ur house all the time just to hang out. We would spend hours playing on the tablet, computers, and stuff. I wonder if u still remember those days as clearly as I do.",
-"Looking back at those moments, life was so simple, and everything was just pure.",
-"As we grew older, a lot of things changed around us. We met so many different people along the way. We had friends who came into our lives and then eventually drifted away.",
-"From ur neighbors to ur classmates, and even those so-called friends who ended up backstabbing u LUH HAHAHAHAAHAHAHAH LMAO",
-"Through all those ups and downs, and through all the drama that happened over the years, I am glad that I was still there by ur side."
-],
-[
-"Of course, I know that I have not always been a perfect friend to u. I realize there were times when I said things that were hurtful toward u, sometimes, I was too nonchalant.",
-"There were times when I acted so mean and immature without thinking about how my words might affect u. For all of those times, I truly want to say I am sorry.",
-"u did not deserve that, and I regret acting that way.",
-"I also know that there have been stretches of time where we barely talked to each other.",
-"Even when we did chat, there were moments when u would be talking a lot and sharing stories, and I failed to listen properly. Sometimes I would easily get distracted and lose focus while u were speaking. I am really sorry about that too.",
-"I know it was not good behavior on my part. I appreciate ur patience with me even when my mind was wandering off.",
-"Despite it, I am deeply grateful for how u and ur family have always treated me, u never made me feel like an outsider, u welcomed me and treated me like one of ur own, and u showed that sa ila nila Penpen and everyone else too.",
-"I really appreciate that more than words can say.",
-"I still vividly remember a moment from when we were just kids, tung time na nahuman ta ug dula, and the time na mouli unta ko, when c Ate Joy nag offer ug breakfast. I remember feeling so shy at that moment because I did not expect such warmth and generosity.",
-"I realize that simple act of kindness was where everything started.",
-"As the years go by, I know that life will naturally become more complicated.",
-"Times are getting more difficult, and as we grow into adults, we will have bigger responsibilities to handle.",
-"Eventually, in the future, we might become busy focusing on our own separate lives and goals.",
-"We might not have as much free time to talk like we used to when we were kids.",
-"However, no matter how busy life gets, I want u to always remember one thing."
-],
-[
-"For 14 years of your life, I was there.",
-"I was part of ur story, and u were part of mine. When u look back, I hope u will remember me as ur friend who talked a lot, who was always willing to listen whenever u needed someone, and who was always ready to go on random errands with u.",
-"My hope is that someday, years from now, u will stumble upon this letter again and it will serve as a happy memory of our friendship.",
-"I honestly did not know how to express all of these feelings out loud, which is why writing them down felt important.",
-"I am just so grateful. I am grateful that I have been able to spend so much of my life alongside u and ur family, u have all been so kind to us, and that is something I will carry in my heart forever.",
-"As u celebrate ur birthday today, I am praying for ur continuous success and happiness. I am also praying for ur family, especially kay Ate Joy.",
-"I pray that God gives all of u the strength, wisdom, and guidance to get through whatever challenges come ur way.",
-"Now that u are stepping into adulthood and entering the legal age, I pray that u live ur life to the fullest.",
-"I have complete faith in u, and I know that u are going to make it in life, u have a good heart, and u clearly know the difference between right and wrong.",
-"More importantly, I know that u are mature enough to handle whatever problems life throws at u. After all, walay tao sa kalibutan nga walay problema.",
-"I just want to say thank u from the bottom of my heart, and also for taking the time to read this letter.",
-"For as long as we keep in touch, please know that I will always stand beside u and support u in whatever u do.",
-"Once again, happy birthday, welcome to legality, and may God bless you and ur family always.",
-"From your friend,\nJerold"
-]];
+const cv=document.getElementById("c"),g=cv.getContext("2d");
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const R=Math.random,TAU=Math.PI*2;
+let W,H,S,D,img,buf,depth,start,pts=[];
+const off=document.createElement("canvas"),og=off.getContext("2d");
+const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const add=(x,y,z,c,s)=>pts.push({x,y,z,c,s});
 
-const $ = id => document.getElementById(id);
-const rand = (a,b) => a + Math.random()*(b-a);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Images: try the direct link, then Drive's thumbnail link, then a drawn fallback */
-function driveImg(id, alt, fallback){
-  const img = new Image();
-  img.alt = alt; img.draggable = false; img.referrerPolicy = 'no-referrer';
-  img.onerror = () => {
-    img.onerror = () => img.replaceWith(fallback);
-    img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
-  };
-  img.src = `https://lh3.googleusercontent.com/d/${id}`;
-  return img;
-}
-
-/* Stage 1: download and popup storm */
-const adIds = ['1YNS6M0EV7uBRsU9veOog_tuq2ChMNcLV','1YQRTFRWtEsMEBAnbXuD64kniGkwXG8Gx','1kgoafnfnesw9-cS-aTPYrnLeymaRUvbj','1BCpNvFOHMnKYdHBxmqtqmhAHP4CVzTXh','1iZF8jcBd4lFflLNYNMjFuT2F4dXBay22'];
-adIds.forEach(id => new Image().src = `https://lh3.googleusercontent.com/d/${id}`);
-const titles = ['YOU WON!!!','Hot Deal - Internet Explorer','WARNING: Too much birthday','FREE CAKE.exe','Claim NOW'];
-let spawned = 0;
-
-function spawn(spot){
-  const w = Math.round(Math.max(240, Math.min(340, innerWidth*.24)));
-  const h = w*.75 + 32;
-  const ad = document.createElement('div');
-  ad.className = 'ad win';
-  ad.style.cssText = `--w:${w}px;width:${w}px`;
-  const move = p => {
-    ad.style.left = Math.max(-20, Math.min(innerWidth-w+20, p ? p.x-w/2 : rand(0, innerWidth-w))) + 'px';
-    ad.style.top = Math.max(0, Math.min(innerHeight-h, p ? p.y-h/2 : rand(0, innerHeight-h))) + 'px';
-  };
-  move(spot);
-  ad.innerHTML = `<div class="bar"><span>${titles[spawned%5]}</span><button aria-label="Close">✕</button></div><div class="pic"></div>`;
-  ad.querySelector('button').onclick = () => move(); // the X only makes it jump
-  const fb = document.createElement('div');
-  fb.textContent = '🎁 CLICK TO CLAIM YOUR PRIZE!!!';
-  ad.lastChild.append(driveImg(adIds[spawned++ % 5], 'Advertisement', fb));
-  $('stage').append(ad);
-}
-
-$('download').onclick = () => {
-  $('download').hidden = true;
-  $('progress').hidden = false;
-  // A shuffled grid is filled last, so the whole screen ends up covered
-  const w = Math.max(240, Math.min(340, innerWidth*.24));
-  const cols = Math.ceil(innerWidth/(w*.8)), rows = Math.ceil(innerHeight/((w*.75+32)*.8));
-  const grid = [];
-  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
-    grid.push({x:(c+.5)*innerWidth/cols, y:(r+.5)*innerHeight/rows});
-  grid.sort(() => Math.random()-.5);
-  const total = Math.max(40, grid.length*2);
-  const spots = [...Array(total-grid.length).fill(null), ...grid];
-  const start = performance.now();
-  let count = 0;
-  const timer = setInterval(() => {
-    const p = Math.min(1, (performance.now()-start)/10000);
-    $('fill').style.width = p*100 + '%';
-    $('status').textContent = `Downloading… ${Math.floor(p*100)}%`;
-    const target = p < .08 ? 0 : 1 + Math.floor((total-1)*Math.pow(p,2.8));
-    while(count < target) spawn(spots[count++]);
-    if(p === 1){
-      clearInterval(timer);
-      $('status').textContent = 'Download complete! 100%';
-      $('reveal').hidden = false;
-      $('reveal').focus();
+function rose(cx,cy,cz,size,dir,hue){
+  const n=norm(dir),a=norm(cross(n,[0,0,1])),b=cross(n,a),N=30;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1),ang=i*2.39996,count=110+t*200|0;
+    for(let k=0;k<count;k++){
+      const v=R()*2-1,edge=R()<.18,u=(edge?1:Math.sqrt(R()))*(1-.2*v*v);
+      const th=ang+v*(1.35-.45*t)*(.45+.55*u);
+      const curl=Math.max(0,u-.72)*t;
+      const r=size*((.07+.93*t)*Math.pow(Math.sin(u*1.5708),.7)+curl*.7)*(1+.05*v*v);
+      const h=size*((.72-.5*t)*Math.pow(u,1.6)-curl*.9-t*.12);
+      const px=Math.cos(th)*r,pz=Math.sin(th)*r;
+      const light=Math.min(88,30+u*32+t*10+(edge?14:0)+R()*5-Math.abs(v)*4);
+      add(cx+a[0]*px+n[0]*h+b[0]*pz,cy+a[1]*px+n[1]*h+b[1]*pz,cz+a[2]*px+n[2]*h+b[2]*pz,
+        `hsl(${hue+R()*6-3},${72+R()*18}%,${light|0}%)`,edge?1.25:1.6);
     }
-  }, 50);
-};
-
-/* Stage 2 */
-$('reveal').onclick = () => {
-  $('stage').classList.add('gone');
-  $('letter').classList.add('on');
-  setTimeout(() => $('stage').remove(), 1000);
-};
-
-/* Stage 3: letter pages */
-let page = 0, turning = false;
-/* Your picture, loaded from Google Drive */
-const photo = document.createElement('figure');
-photo.className = 'photo';
-const missing = document.createElement('figcaption');
-missing.textContent = 'The photo could not load. Check that its Drive sharing is set to Anyone with the link.';
-photo.append(driveImg('1jwY0QkxFJP6Zn77NtrmCELr0HexQ3_8s', 'A photo for Evaine', missing));
-function render(){
-  $('paper').innerHTML = '';
-  pages[page].forEach((text,i) => {
-    const p = document.createElement('p');
-    p.textContent = text;
-    if(page===0 && i===0) p.className = 'hello';
-    $('paper').append(p);
-    if(page===0 && text.includes('backstabbing')) $('paper').append(photo);
-  });
-  $('paper').scrollTop = 0;
-  $('indicator').textContent = `Page ${page+1} of ${pages.length}`;
-  $('prev').disabled = page === 0;
-  $('next').textContent = page === pages.length-1 ? 'One Last Thing...' : 'Next Page';
-}
-async function turn(dir){
-  if(turning) return;
-  turning = true;
-  const paper = $('paper');
-  const snapshot = () => {
-    const c = paper.cloneNode(true);
-    c.removeAttribute('id');
-    return c;
-  };
-  const oldSheet = snapshot(), scroll = paper.scrollTop;
-  page += dir; render();
-  // forward: the old page lifts away. backward: the earlier page lands on top.
-  const front = dir > 0 ? oldSheet : snapshot();
-  const leaf = document.createElement('div');
-  leaf.className = 'leaf';
-  const verso = document.createElement('div');
-  verso.className = 'verso';
-  leaf.append(front, verso);
-  if(dir < 0){ // keep the current page visible underneath until covered
-    var under = document.createElement('div');
-    under.className = 'leaf';
-    under.style.zIndex = 4;
-    under.append(oldSheet);
-    paper.parentNode.append(under);
   }
-  paper.parentNode.append(leaf);
-  if(dir > 0) front.scrollTop = scroll; else under.firstChild.scrollTop = scroll;
-  const frames = [
-    {transform:'rotateY(0deg) skewY(0deg)'},
-    {transform:'rotateY(-90deg) skewY(-4deg)'},
-    {transform:'rotateY(-180deg) skewY(0deg)'}
-  ];
-  await leaf.animate(dir > 0 ? frames : frames.reverse(),
-    {duration:calm ? 1 : 1100, easing:'ease-in-out', fill:'forwards'}).finished;
-  leaf.remove();
-  if(under) under.remove();
-  turning = false;
 }
-$('prev').onclick = () => turn(-1);
-$('next').onclick = () => page < pages.length-1 ? turn(1) : openGift();
-render();
 
-/* Finale: draggable bouquet */
-const bq = $('bouquet');
-const flower = document.createElement('span');
-flower.textContent = '💐';
-const bqImg = driveImg('1J0GmTyHv7oGY78tOgM5wlJI7Gl_FdESo', 'Digital bouquet', flower);
-bq.append(bqImg);
-
-function place(x,y){
-  const w = bq.offsetWidth, h = bq.offsetHeight || w;
-  bq.style.left = Math.max(-w/2, Math.min(innerWidth-w/2, x)) + 'px';
-  bq.style.top = Math.max(-h/2, Math.min(innerHeight-h/2, y)) + 'px';
-}
-function openGift(){
-  $('finale').hidden = bq.hidden = false;
-  place((innerWidth-bq.offsetWidth)/2, $('back').getBoundingClientRect().bottom + 20);
-}
-$('back').onclick = () => { $('finale').hidden = bq.hidden = true; };
-
-let grab = null;
-const dragStart = (x,y) => grab = {x:x-bq.offsetLeft, y:y-bq.offsetTop};
-const dragMove = (x,y) => { if(grab) place(x-grab.x, y-grab.y); };
-const dragEnd = () => grab = null;
-bq.addEventListener('mousedown', e => { e.preventDefault(); dragStart(e.clientX,e.clientY); });
-addEventListener('mousemove', e => dragMove(e.clientX,e.clientY));
-addEventListener('mouseup', dragEnd);
-bq.addEventListener('touchstart', e => { e.preventDefault(); dragStart(e.touches[0].clientX,e.touches[0].clientY); }, {passive:false});
-bq.addEventListener('touchmove', e => { e.preventDefault(); dragMove(e.touches[0].clientX,e.touches[0].clientY); }, {passive:false});
-bq.addEventListener('touchend', dragEnd);
-bq.addEventListener('touchcancel', dragEnd);
-
-/* Flowers: every press adds more */
-const cv = $('petals'), ctx = cv.getContext('2d');
-let flowers = [], frame = 0;
-function size(){ cv.width = innerWidth; cv.height = innerHeight; }
-addEventListener('resize', size); size();
-
-const sprites = ['#ff8fba','#ffb3d1','#ffd1e3'].map(color => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d');
-  g.translate(32,32);
-  g.fillStyle = color;
-  for(let i=0;i<5;i++){
-    g.rotate(Math.PI*2/5);
-    g.beginPath(); g.ellipse(0,-16,11,15,0,0,7); g.fill();
+function leaf(base,tip){
+  const d=tip.map((v,i)=>v-base[i]),len=Math.hypot(...d),side=norm(cross(d,[.2,.3,1])),up=norm(cross(side,d));
+  for(let k=0;k<620;k++){
+    const u=R(),rib=k<80,edge=!rib&&R()<.2;
+    const v=rib?0:edge?(R()<.5?-1:1):R()*2-1;
+    const w=Math.sin(Math.PI*Math.pow(u,.8))*len*.27*v,f=Math.abs(v)*.09-Math.sin(u*Math.PI)*.12;
+    const p=base.map((q,i)=>q+d[i]*u+side[i]*w+up[i]*f);
+    add(...p,`hsl(${112+R()*34},${38+R()*22}%,${rib?52:edge?38+R()*8:17+R()*16|0}%)`,1.5);
   }
-  g.fillStyle = '#ffd447';
-  g.beginPath(); g.arc(0,0,7,0,7); g.fill();
-  return c;
+}
+
+function stem(a,m,b){
+  for(let k=0;k<420;k++){
+    const t=R(),o=1-t,q=R()*TAU;
+    const p=a.map((v,i)=>o*o*v+2*o*t*m[i]+t*t*b[i]);
+    add(p[0]+Math.cos(q)*.025,p[1],p[2]+Math.sin(q)*.025,`hsl(${105+R()*25},42%,${18+R()*18|0}%)`,1.4);
+  }
+}
+
+const heads=[[0,.85,.35,.62,342],[-.95,.55,.15,.52,336],[.95,.6,.05,.54,346],[-.45,-.05,.75,.5,348],[.55,-.1,.7,.48,338],[-.35,1.3,-.35,.46,350],[.55,1.25,-.4,.44,334],[0,.45,-.75,.55,344]];
+heads.forEach(([x,y,z,s,h],i)=>{
+  rose(x,y,z,s,[x*.6,.55+y*.2,z*.8+.45],h);
+  stem([x,y-.05,z],[x*.55,y-.9,z*.55],[(i-3.5)*.09,-2.05+R()*.2,R()*.3-.15]);
+});
+for(let i=0;i<22;i++){
+  const q=i/22*TAU+R()*.2,low=i%2,rad=low?1.85:1.4;
+  leaf([Math.cos(q)*.4,.1-low*.5,Math.sin(q)*.3],[Math.cos(q)*rad,.45+Math.sin(q*3)*.3-low*.75+(i%3)*.3,Math.sin(q)*.9-.2]);
+}
+for(let i=0;i<500;i++){
+  const q=R()*TAU,r=.5+R()*1.15;
+  add(Math.cos(q)*r,.35+R()*1.3-r*.35,Math.sin(q)*r*.6-.3,R()<.5?"#ffd3de":"#7fae7a",1.2);
+}
+
+const falling=Array.from({length:42},()=>({x:R(),y:R(),z:.5+R(),p:R()*TAU,v:.015+R()*.03,
+  c:`hsl(${336+R()*14},85%,${62+R()*18|0}%)`,
+  d:Array.from({length:45},()=>{const u=R(),v=R()*2-1;return[(u-.5)*18,v*Math.sin(u*Math.PI*.85)*8,v*v*4]})}));
+
+const pos={x:0,y:0,tx:0,ty:0,rx:0,ry:0,trx:0,try:0};
+let pulses=[],drag=null;
+function size(){
+  D=Math.min(devicePixelRatio||1,1.5);
+  W=innerWidth;H=innerHeight;cv.width=off.width=W*D|0;cv.height=off.height=H*D|0;g.setTransform(D,0,0,D,0,0);
+  img=og.createImageData(off.width,off.height);buf=new Uint32Array(img.data.buffer);depth=new Float32Array(buf.length);
+  S=Math.min(W/4.3,(H-110)/4.5);
+}
+addEventListener("resize",size);size();
+
+const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+const pulse=()=>{pulses.push(performance.now());if(pulses.length>3)pulses.shift()};
+const move=(dx,dy)=>{
+  pos.tx=clamp(pos.tx+dx,W*.4);pos.ty=clamp(pos.ty+dy,H*.35);
+  pos.try=clamp(pos.try+dx*.006,1.3);pos.trx=clamp(pos.trx+dy*.003,.5);
+};
+cv.addEventListener("pointerdown",e=>{
+  if(drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,far:0};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;drag.far+=Math.hypot(dx,dy);
+  move(dx,dy);
+});
+const end=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(e.type==="pointerup"&&drag.far<8)pulse();
+  drag=null;
+};
+cv.addEventListener("pointerup",end);
+cv.addEventListener("pointercancel",end);
+cv.addEventListener("keydown",e=>{
+  const k={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];
+  if(k){e.preventDefault();move(...k)}
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();pulse()}
 });
 
-function fall(t){
-  ctx.clearRect(0,0,cv.width,cv.height);
-  for(const f of flowers){
-    f.y += f.v;
-    f.x += Math.sin(t/900 + f.a)*.8;
-    if(f.y > cv.height+40){ f.y = -40; f.x = rand(0,cv.width); }
-    ctx.save();
-    ctx.translate(f.x,f.y);
-    ctx.rotate(t/1800 + f.a);
-    ctx.drawImage(f.img, -f.r, -f.r, f.r*2, f.r*2);
-    ctx.restore();
+const N=pts.length,X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),P=new Float32Array(N),L=new Float32Array(N),C=new Uint32Array(N*8);
+pts.forEach((p,i)=>{
+  X[i]=p.x;Y[i]=p.y;Z[i]=p.z;P[i]=p.s;L[i]=Math.hypot(p.x,p.y+2,p.z)*.38+R()*.25;
+  g.fillStyle=p.c;
+  const n=parseInt(g.fillStyle.slice(1),16);
+  for(let l=0;l<8;l++){
+    const m=.45+.55*l/7;
+    C[i*8+l]=(255<<24|(n&255)*m<<16|(n>>8&255)*m<<8|(n>>16)*m)>>>0;
   }
-  frame = requestAnimationFrame(fall);
-}
-$('petalBtn').onclick = () => {
-  for(let i=0; i<80 && flowers.length<800; i++)
-    flowers.push({x:rand(0,innerWidth), y:rand(-innerHeight,-40), r:rand(14,28), v:rand(.8,2.4), a:rand(0,6), img:sprites[i%3]});
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(fall);
-};
-$('clear').onclick = () => {
-  flowers = [];
-  cancelAnimationFrame(frame);
-  ctx.clearRect(0,0,cv.width,cv.height);
-};
-
-/* PDF: drawn to look like the letter on the website */
-function loadForPdf(id){
-  const urls = [`https://lh3.googleusercontent.com/d/${id}=w1600`, `https://drive.google.com/thumbnail?id=${id}&sz=w1600`];
-  return new Promise(done => {
-    const next = () => {
-      if(!urls.length) return done(null);
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.referrerPolicy = 'no-referrer';
-      img.onload = () => done(img);
-      img.onerror = next;
-      img.src = urls.shift();
-    };
-    next();
-  });
-}
-
-async function makePdf(){
-  const format = $('size').value;
-  const doc = new jspdf.jsPDF({unit:'mm', format});
-  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-  const BODY = '500 4.4px Lora, Georgia, serif';
-  const HELLO = "italic 600 9px 'Cormorant Garamond', Georgia, serif";
-  const [paper] = await Promise.all([
-    loadForPdf('1rMPM59dszUNYf01ejMrpkKq4j8W8tf8e'),
-    document.fonts.load('500 16px Lora'),
-    document.fonts.load("italic 600 16px 'Cormorant Garamond'")
-  ]);
-
-  const K = 8, margin = 20.32, line = 7.4; // K = canvas pixels per mm
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(W*K); canvas.height = Math.round(H*K);
-  const g = canvas.getContext('2d');
-  let y, sheets = 0;
-
-  function background(){
-    g.setTransform(K,0,0,K,0,0);
-    g.fillStyle = '#efdcb5'; g.fillRect(0,0,W,H);
-    if(paper){
-      const z = Math.max(W/paper.width, H/paper.height);
-      g.drawImage(paper, (W-paper.width*z)/2, (H-paper.height*z)/2, paper.width*z, paper.height*z);
+});
+let last=performance.now();
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05),time=calm?0:now/1000,k=1-Math.exp(-dt*9);
+  last=now;
+  pos.x+=(pos.tx-pos.x)*k;pos.y+=(pos.ty-pos.y)*k;
+  pos.rx+=(pos.trx-pos.rx)*k;pos.ry+=(pos.try-pos.ry)*k;
+  const cx=W/2+pos.x,cy=H/2+40+pos.y;
+  g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(cx,cy-S*.3,0,cx,cy-S*.3,S*2.6);
+  glow.addColorStop(0,"rgba(255,105,130,.2)");glow.addColorStop(.45,"rgba(220,80,100,.08)");glow.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=glow;g.fillRect(0,0,W,H);
+  const ry=pos.ry+Math.sin(time*.4)*.22,rx=pos.rx+.08;
+  const cyw=Math.cos(ry),syw=Math.sin(ry),cxw=Math.cos(rx),sxw=Math.sin(rx);
+  const waves=pulses.map(t=>(now-t)/1000).filter(a=>a<1.8);
+  if(start===undefined)start=now;
+  const age=calm?99:(now-start)/1000,bw=off.width,bh=off.height,unit=Math.max(.8,S/150)*D;
+  buf.fill(0);depth.fill(-99);
+  for(let i=0;i<N;i++){
+    const q=Math.min(1,Math.max(0,(age-L[i])/.9));
+    if(q===0)continue;
+    const o=q-1,grow=1+2.7*o*o*o+1.7*o*o;
+    let x=X[i]*grow,y=-1.8+(Y[i]+2)*grow,z=Z[i]*grow,e=1;
+    if(waves.length){
+      const h=Math.sqrt(x*x+y*y+z*z);
+      for(const a of waves){const f=h-a*2.2;e+=Math.exp(-f*f*9)*(1-a/1.8)*.14}
+      x*=e;y*=e;z*=e;
     }
-    const wash = g.createLinearGradient(0,0,0,H);
-    wash.addColorStop(0,'#fbf2dde6'); wash.addColorStop(1,'#f7e9cae6');
-    g.fillStyle = wash; g.fillRect(0,0,W,H);
-    const edge = g.createRadialGradient(W/2,H/2,W*.45, W/2,H/2,H*.68);
-    edge.addColorStop(0,'#8b5a2b00'); edge.addColorStop(1,'#8b5a2b55');
-    g.fillStyle = edge; g.fillRect(0,0,W,H);
-    y = margin;
-  }
-  function save(){
-    if(sheets++) doc.addPage();
-    doc.addImage(canvas.toDataURL('image/jpeg',.92), 'JPEG', 0, 0, W, H);
-  }
-  function wrap(text){
-    const rows = [];
-    for(const part of text.split('\n')){
-      let row = '';
-      for(const word of part.split(' ')){
-        const trial = row ? row+' '+word : word;
-        if(row && g.measureText(trial).width > W-margin*2){ rows.push(row); row = word; }
-        else row = trial;
-      }
-      rows.push(row);
+    const x1=x*cyw+z*syw,z1=z*cyw-x*syw,y1=y*cxw-z1*sxw,z2=z1*cxw+y*sxw,f=6/(6-z2);
+    const n=Math.max(1,P[i]*f*unit*(1+(e-1)*3)+.5|0),sx=(cx+x1*f*S)*D|0,sy=(cy-y1*f*S)*D|0;
+    if(sx<0||sy<0||sx+n>bw||sy+n>bh)continue;
+    const col=C[i*8+Math.max(0,Math.min(7,(z2+2.2)/4.4*8|0))];
+    for(let v=0;v<n;v++){
+      let at=(sy+v)*bw+sx;
+      for(let u=0;u<n;u++,at++)if(z2>depth[at]){depth[at]=z2;buf[at]=col}
     }
-    return rows;
   }
-
-  // One sheet per letter page: shrink the text until the longest page fits
-  const style = (hello,k) => hello
-    ? `italic 600 ${9*k}px 'Cormorant Garamond', Georgia, serif`
-    : `500 ${4.4*k}px Lora, Georgia, serif`;
-  function layout(k){
-    return pages.map((texts,p) => {
-      const rows = [];
-      let height = 0;
-      texts.forEach((text,i) => {
-        const hello = p === 0 && i === 0;
-        g.font = style(hello,k);
-        wrap(text).forEach(row => {
-          rows.push({row, hello, top:height});
-          height += (hello ? 12 : 7)*k;
-        });
-        height += 3.5*k;
-      });
-      return {rows, height:height - 3.5*k};
-    });
+  og.putImageData(img,0,0);
+  g.drawImage(off,0,0,W,H);
+  for(const q of falling){
+    if(!calm){q.y+=q.v*dt*q.z*2;if(q.y>1.05){q.y=-.05;q.x=R()}}
+    const x=q.x*W+Math.sin(time*.7+q.p)*30,y=q.y*H,a=time*.8+q.p,flip=.3+.7*Math.abs(Math.cos(time+q.p));
+    const ca=Math.cos(a),sa=Math.sin(a);
+    g.fillStyle=q.c;g.globalAlpha=.35+q.z*.4;
+    for(const [u,v,w] of q.d){
+      const vv=v*flip+w*.3;
+      g.fillRect(x+(u*ca-vv*sa)*q.z,y+(u*sa+vv*ca)*q.z,1.6*q.z,1.6*q.z);
+    }
   }
-  g.setTransform(K,0,0,K,0,0);
-  let k = 1, sheetsText = layout(k);
-  while(k > .5 && sheetsText.some(t => t.height > H-margin*2)) sheetsText = layout(k -= .01);
-
-  sheetsText.forEach(t => {
-    background();
-    g.fillStyle = '#1c0f06';
-    g.textBaseline = 'top';
-    t.rows.forEach(r => {
-      g.font = style(r.hello,k);
-      g.fillText(r.row, margin, margin + r.top);
-    });
-    save();
-  });
-  doc.save(`Letter_for_Evaine_${format === 'a4' ? 'A4' : 'Letter'}.pdf`);
+  requestAnimationFrame(frame);
 }
-
-$('pdf').onclick = async () => {
-  if(!window.jspdf){ alert('The PDF tool did not load. Check your internet connection and reload.'); return; }
-  $('pdf').disabled = true;
-  try { await makePdf(); }
-  catch(e){ alert('The PDF could not be made. Reload the page and try again.'); }
-  $('pdf').disabled = false;
-};
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
