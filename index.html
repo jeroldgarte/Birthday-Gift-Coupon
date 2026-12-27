@@ -124,7 +124,7 @@ document.fonts.ready.then(size);
 const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
 const centre=()=>[W/2+pos.x,top0+(H-top0)/2+20+pos.y];
 const pulse=()=>{
-  if(fieldAt===null){fieldAt=performance.now();nav.hidden=false}
+  if(fieldAt===null){fieldAt=performance.now();nav.hidden=false;title.textContent="Your friend is Gone. He rests here.";size()}
   pulses.push(performance.now());if(pulses.length>3)pulses.shift();
 };
 const move=(dx,dy)=>{
