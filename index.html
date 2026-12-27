@@ -4,23 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Real flowers die. These don't</title>
-<meta name="claude:search" content="An interactive bouquet of pink roses and green leaves drawn in 3D particles on black, with drifting petals. Drag to move and turn the flowers, or tap to send a gentle pulse through them. A digital everlasting flower arrangement.">
+<meta name="claude:search" content="An interactive bouquet of pink roses and green leaves drawn in 3D particles on black, with a message above it and drifting petals. Drag to move and turn the flowers, or tap them and they give way to a 3D box filled with a field of roses that can be rotated and zoomed. A digital everlasting flower arrangement.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 canvas:active{cursor:grabbing}
-h1{position:fixed;top:0;left:0;right:0;margin:0;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 0;text-align:center;font:italic 500 clamp(1.5rem,5.5vw,2.8rem)/1.25 "Cormorant Garamond",Georgia,serif;color:#ffdbe6;text-shadow:0 0 18px rgba(255,120,150,.55);pointer-events:none}
+h1{position:fixed;top:0;left:0;right:0;margin:0 auto;max-width:34em;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 0;text-align:center;z-index:1;font:italic 500 clamp(1.1rem,4.4vw,1.55rem)/1.4 "Cormorant Garamond",Georgia,serif;color:#ffdbe6;text-shadow:0 0 6px #000,0 0 18px rgba(255,120,150,.55);pointer-events:none}
+nav{position:fixed;left:0;right:0;bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:16px;justify-content:center}
+nav[hidden]{display:none}
+button{width:48px;height:48px;border-radius:50%;border:1px solid #ff9db5;background:#000;color:#ffdbe6;font:26px/1 Georgia,serif;cursor:pointer}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="Pink rose arrangement. Drag or use arrow keys to move, tap or press Enter to pulse."></canvas>
-<h1>Real flowers die. These don't</h1>
+<canvas id="c" tabindex="0" aria-label="Pink rose bouquet. Drag or use arrow keys to move. Tap the bouquet or press Enter to bloom a field of roses."></canvas>
+<h1>By the time you see this, you will already know the truth. We might never talk again after this very day, so you may click on this bouquet of roses, it will serve as a memory of our many years of friendship.</h1>
+<nav hidden><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav>
 <script>
-const cv=document.getElementById("c"),g=cv.getContext("2d");
+const cv=document.getElementById("c"),g=cv.getContext("2d"),title=document.querySelector("h1");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const R=Math.random,TAU=Math.PI*2;
-let W,H,S,D,img,buf,depth,start,pts=[];
+let W,H,S,D,top0,img,buf,depth,start,pts=[];
 const off=document.createElement("canvas"),og=off.getContext("2d");
 const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -68,6 +72,30 @@ heads.forEach(([x,y,z,s,h],i)=>{
   rose(x,y,z,s,[x*.6,.55+y*.2,z*.8+.45],h);
   stem([x,y-.05,z],[x*.55,y-.9,z*.55],[(i-3.5)*.09,-2.05+R()*.2,R()*.3-.15]);
 });
+
+// one small picture of a rose, reused for every flower in the field
+function sprite(hue){
+  const keep=pts;pts=[];
+  rose(0,0,0,1,[0,.75,.65],hue);
+  const c=document.createElement("canvas"),x=c.getContext("2d");
+  c.width=c.height=160;
+  pts.map(p=>({x:p.x,y:p.y*.76-p.z*.65,z:p.z*.76+p.y*.65,c:p.c}))
+    .sort((a,b)=>a.z-b.z)
+    .forEach(p=>{x.fillStyle=p.c;x.fillRect(80+p.x*68,80-p.y*68,2,2)});
+  pts=keep;return c;
+}
+const sprites=[336,344,352].map(sprite);
+const field=Array.from({length:1200},(_,i)=>{
+  const x=(i%30+R())/30,y=((i/30|0)+R())/40;
+  return{x,y,k:R()*3|0,delay:Math.hypot(x-.5,y-.5)*2.4+R()*.4,p:R()*TAU};
+}).sort((a,b)=>a.y-b.y);
+let fieldAt=null;
+const view={yaw:.6,pitch:.62,z:1},nav=document.querySelector("nav"),touches=new Map();
+const zoomMid=f=>{view.z=Math.max(.7,Math.min(5,view.z*f))};
+const turn=(dx,dy)=>{view.yaw+=dx*.008;view.pitch=Math.max(.2,Math.min(1.35,view.pitch+dy*.006))};
+document.getElementById("in").onclick=()=>zoomMid(1.5);
+document.getElementById("out").onclick=()=>zoomMid(1/1.5);
+
 for(let i=0;i<22;i++){
   const q=i/22*TAU+R()*.2,low=i%2,rad=low?1.85:1.4;
   leaf([Math.cos(q)*.4,.1-low*.5,Math.sin(q)*.3],[Math.cos(q)*rad,.45+Math.sin(q*3)*.3-low*.75+(i%3)*.3,Math.sin(q)*.9-.2]);
@@ -87,39 +115,153 @@ function size(){
   D=Math.min(devicePixelRatio||1,1.5);
   W=innerWidth;H=innerHeight;cv.width=off.width=W*D|0;cv.height=off.height=H*D|0;g.setTransform(D,0,0,D,0,0);
   img=og.createImageData(off.width,off.height);buf=new Uint32Array(img.data.buffer);depth=new Float32Array(buf.length);
-  S=Math.min(W/4.3,(H-110)/4.5);
+  top0=title.offsetHeight;
+  S=Math.max(30,Math.min(W/4.3,(H-top0-20)/4.3));
 }
 addEventListener("resize",size);size();
+document.fonts.ready.then(size);
 
 const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
-const pulse=()=>{pulses.push(performance.now());if(pulses.length>3)pulses.shift()};
+const centre=()=>[W/2+pos.x,top0+(H-top0)/2+20+pos.y];
+const pulse=()=>{
+  if(fieldAt===null){fieldAt=performance.now();nav.hidden=false}
+  pulses.push(performance.now());if(pulses.length>3)pulses.shift();
+};
 const move=(dx,dy)=>{
   pos.tx=clamp(pos.tx+dx,W*.4);pos.ty=clamp(pos.ty+dy,H*.35);
   pos.try=clamp(pos.try+dx*.006,1.3);pos.trx=clamp(pos.trx+dy*.003,.5);
 };
+cv.addEventListener("wheel",e=>{
+  if(fieldAt===null)return;
+  e.preventDefault();zoomMid(Math.exp(-e.deltaY*.002));
+},{passive:false});
 cv.addEventListener("pointerdown",e=>{
+  if(fieldAt!==null){touches.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);return}
   if(drag)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,far:0};
   cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener("pointermove",e=>{
+  if(fieldAt!==null){
+    const old=touches.get(e.pointerId);if(!old)return;
+    const now=[e.clientX,e.clientY],other=[...touches].find(t=>t[0]!==e.pointerId);
+    touches.set(e.pointerId,now);
+    if(other){
+      const o=other[1],a=Math.hypot(old[0]-o[0],old[1]-o[1]),c=Math.hypot(now[0]-o[0],now[1]-o[1]);
+      if(a)zoomMid(c/a);
+    }else turn(now[0]-old[0],now[1]-old[1]);
+    return;
+  }
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   drag.x=e.clientX;drag.y=e.clientY;drag.far+=Math.hypot(dx,dy);
   move(dx,dy);
 });
 const end=e=>{
+  touches.delete(e.pointerId);
   if(!drag||e.pointerId!==drag.id)return;
-  if(e.type==="pointerup"&&drag.far<8)pulse();
+  const [cx,cy]=centre();
+  if(e.type==="pointerup"&&drag.far<8&&Math.hypot(e.clientX-cx,e.clientY-cy)<S*2.3)pulse();
   drag=null;
 };
 cv.addEventListener("pointerup",end);
 cv.addEventListener("pointercancel",end);
 cv.addEventListener("keydown",e=>{
   const k={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];
+  if(fieldAt!==null){
+    if(k){e.preventDefault();turn(k[0],k[1])}
+    if(e.key==="+"||e.key==="=")zoomMid(1.5);
+    if(e.key==="-")zoomMid(1/1.5);
+    return;
+  }
   if(k){e.preventDefault();move(...k)}
   if(e.key==="Enter"||e.key===" "){e.preventDefault();pulse()}
 });
+
+// the sakura tree: a trunk, branches that fork, and blossoms at their ends
+const limbs=[],blooms=[];
+function grow(p,d,len,w,n){
+  const e=p.map((v,i)=>v+d[i]*len);
+  limbs.push({p,e,w});
+  if(n<2)for(let i=0;i<40;i++){
+    const q=R()*TAU,u=R()*2-1,r=Math.cbrt(R())*.2,m=Math.sqrt(1-u*u)*r;
+    blooms.push([e[0]+Math.cos(q)*m,e[1]+u*r*.7,e[2]+Math.sin(q)*m,R()*3|0]);
+  }
+  if(n)for(let i=0;i<3;i++){
+    const q=i*TAU/3+n+R();
+    grow(e,norm([d[0]+Math.cos(q)*.85,d[1]*.8+.15,d[2]+Math.sin(q)*.85]),len*.76,w*.6,n-1);
+  }
+}
+grow([0,0,0],[0,1,0],.36,.11,3);
+const petals=["#ffb7cd","#ffd1df","#fff0f5"].map(c=>{
+  const s=document.createElement("canvas"),x=s.getContext("2d");
+  s.width=s.height=40;x.fillStyle=c;
+  for(let i=0;i<5;i++){const a=i*TAU/5;x.beginPath();x.ellipse(20+Math.cos(a)*9,20+Math.sin(a)*9,10,7,a,0,TAU);x.fill()}
+  x.fillStyle="#d9567f";x.beginPath();x.arc(20,20,4,0,TAU);x.fill();
+  return s;
+});
+
+function drawField(now,time){
+  const age=calm?99:(now-fieldAt)/1000;
+  const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+  const unit=Math.min(W*.36,(H-top0-90)*.36)*view.z,ox=W/2,oy=top0+(H-top0-70)/2;
+  // turn a point in the box into screen x, y, depth and perspective scale
+  const at=(x,y,z)=>{
+    const x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y-.15,d=z1*cp+y1*sp,f=5/(5-d);
+    return[ox+x1*f*unit,oy+(z1*sp-y1*cp)*f*unit,d,f];
+  };
+  const face=(list,fill)=>{
+    g.beginPath();list.forEach(p=>{const[x,y]=at(...p);g.lineTo(x,y)});g.closePath();
+    g.fillStyle=fill;g.fill();
+  };
+  const walls=[[[-1,-1],[1,-1],0,-1],[[1,-1],[1,1],1,0],[[1,1],[-1,1],0,1],[[-1,1],[-1,-1],-1,0]];
+  // one side of the soil block, with pebbles scattered down its face
+  const soil=([a,b],fill)=>{
+    face([[a[0],0,a[1]],[b[0],0,b[1]],[b[0],-.42,b[1]],[a[0],-.42,a[1]]],fill);
+    for(let i=0;i<140;i++){
+      const t=(i*.618)%1,v=(i*.377)%1;
+      const[x,y]=at(a[0]+(b[0]-a[0])*t,-.02-v*.38,a[1]+(b[1]-a[1])*t);
+      g.fillStyle=i%3?"#2a170c":"#8a6240";g.fillRect(x,y,unit*.014,unit*.01);
+    }
+  };
+  const near=w=>w[2]*sy+w[3]*cy>0;
+  face([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],"#3b2414");
+  for(let i=0;i<420;i++){
+    const[x,y]=at((i*.618)%1*1.96-.98,0,(i*.4142)%1*1.96-.98);
+    g.fillStyle=i%4?"#24140a":"#6e4a2c";g.fillRect(x,y,unit*.018,unit*.011);
+  }
+  walls.filter(near).forEach(w=>soil(w,w[2]?"#4a2d18":"#5a381f"));
+  const list=[];
+  for(const f of field){
+    const q=Math.min(1,Math.max(0,(age-f.delay)/1.1));
+    if(!q)continue;
+    const x=f.x*1.9-.95,z=f.y*1.9-.95,grow=1-Math.pow(1-q,3);
+    if(Math.hypot(x,z)<.16)continue;
+    const top=at(x+Math.sin(time*.9+f.p)*.008,(.16+f.p*.012)*grow,z);
+    list.push({top,foot:at(x,0,z),s:.13*grow*unit*top[3],k:f.k});
+  }
+  const rise=1-Math.pow(1-Math.min(1,age/2.5),3),on=p=>at(p[0]*rise,p[1]*rise,p[2]*rise);
+  for(const l of limbs){
+    const a=on(l.p),b=on(l.e);
+    list.push({top:[0,0,(a[2]+b[2])/2],draw:()=>{
+      g.strokeStyle="#6b4030";g.lineCap="round";g.lineWidth=l.w*unit*rise*b[3];
+      g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+    }});
+  }
+  for(const m of blooms){
+    const p=on(m),s=.075*unit*rise*p[3];
+    list.push({top:p,draw:()=>g.drawImage(petals[m[3]],p[0]-s/2,p[1]-s/2,s,s)});
+  }
+  list.sort((a,b)=>a.top[2]-b.top[2]);
+  g.strokeStyle="#2f6b3a";g.lineWidth=Math.max(1,unit*.006);
+  for(const{top,foot,s,k,draw}of list){
+    if(draw){draw();continue}
+    if(top[0]<-s||top[0]>W+s||top[1]<-s||top[1]>H+s)continue;
+    g.strokeStyle="#2f6b3a";g.lineWidth=Math.max(1,unit*.006);
+    g.beginPath();g.moveTo(foot[0],foot[1]);g.lineTo(top[0],top[1]);g.stroke();
+    g.drawImage(sprites[k],top[0]-s/2,top[1]-s/2,s,s);
+  }
+}
 
 const N=pts.length,X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),P=new Float32Array(N),L=new Float32Array(N),C=new Uint32Array(N*8);
 pts.forEach((p,i)=>{
@@ -137,11 +279,12 @@ function frame(now){
   last=now;
   pos.x+=(pos.tx-pos.x)*k;pos.y+=(pos.ty-pos.y)*k;
   pos.rx+=(pos.trx-pos.rx)*k;pos.ry+=(pos.try-pos.ry)*k;
-  const cx=W/2+pos.x,cy=H/2+40+pos.y;
+  const [cx,cy]=centre();
   g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);
   const glow=g.createRadialGradient(cx,cy-S*.3,0,cx,cy-S*.3,S*2.6);
   glow.addColorStop(0,"rgba(255,105,130,.2)");glow.addColorStop(.45,"rgba(220,80,100,.08)");glow.addColorStop(1,"rgba(0,0,0,0)");
   g.fillStyle=glow;g.fillRect(0,0,W,H);
+  if(fieldAt!==null){drawField(now,time);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(0,0,W,top0+8);requestAnimationFrame(frame);return}
   const ry=pos.ry+Math.sin(time*.4)*.22,rx=pos.rx+.08;
   const cyw=Math.cos(ry),syw=Math.sin(ry),cxw=Math.cos(rx),sxw=Math.sin(rx);
   const waves=pulses.map(t=>(now-t)/1000).filter(a=>a<1.8);
